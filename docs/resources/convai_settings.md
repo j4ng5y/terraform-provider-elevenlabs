@@ -1,18 +1,21 @@
-# convai_settings
+# elevenlabs_convai_settings
 
-Manages convai settings in ElevenLabs.
+Represents workspace-wide Conversational AI settings in ElevenLabs. This resource is used to read or manage global ConvAI configuration for the workspace. It has no configurable arguments; the identifier is fixed.
 
 ## Example Usage
 
 ```hcl
-resource "convai_settings" "example" {
-}
+resource "elevenlabs_convai_settings" "workspace" {}
 ```
 
 ## Argument Reference
 
-- No configurable arguments.
+There are no configurable arguments for this resource.
 
 ## Attribute Reference
 
-- `id` - Computed by the API.
+- **id** — Fixed identifier for workspace settings (e.g. `workspace_settings`).
+
+## Import
+
+This resource does not support import in the usual way; it represents the workspace’s single settings object.

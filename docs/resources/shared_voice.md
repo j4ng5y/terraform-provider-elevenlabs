@@ -1,31 +1,34 @@
-# shared_voice
+# elevenlabs_shared_voice
 
-Manages shared voice in ElevenLabs.
+Adds a shared voice (from another user or the ElevenLabs library) to your ElevenLabs account. Use this when you have a public user identifier and voice identifier for a shared voice you want to use.
 
 ## Example Usage
 
 ```hcl
-resource "shared_voice" "example" {
-  public_user_id = "example-id"
-  voice_id = "example-id"
-  name = "example"
+resource "elevenlabs_shared_voice" "community" {
+  public_user_id = "public_user_abc123"
+  voice_id       = "voice_xyz789"
+  name           = "Community Narrator"
 }
 ```
 
 ## Argument Reference
 
-- `public_user_id` (Required) - See provider schema for details.
-- `voice_id` (Required) - See provider schema for details.
-- `name` (Required) - See provider schema for details.
+- **public_user_id** (Required) — Public user identifier of the user who shared the voice.
+- **voice_id** (Required) — Voice identifier of the shared voice.
+- **name** (Required) — Name to give the voice in your collection.
 
 ## Attribute Reference
 
-- `id` - Computed by the API.
+- **id** — The shared voice resource identifier (set by the API).
+- **public_user_id** — Public user identifier.
+- **voice_id** — Voice identifier.
+- **name** — Name in your collection.
 
 ## Import
 
-You can find the ID in the ElevenLabs dashboard or retrieve it via the relevant data source in this provider.
+Import by shared voice identifier (from the ElevenLabs app or API).
 
 ```bash
-terraform import shared_voice.example <resource_id>
+terraform import elevenlabs_shared_voice.community <shared_voice_id>
 ```

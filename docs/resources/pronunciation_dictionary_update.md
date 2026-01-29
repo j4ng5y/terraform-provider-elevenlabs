@@ -1,27 +1,43 @@
-# pronunciation_dictionary_update
+# elevenlabs_pronunciation_dictionary_update
 
-Manages pronunciation dictionary update in ElevenLabs.
+Updates metadata (name, archived status) of an existing pronunciation dictionary in ElevenLabs. Use this to rename or archive a dictionary without changing its rules.
 
 ## Example Usage
 
 ```hcl
-resource "pronunciation_dictionary_update" "example" {
-  id = "example-id"
+resource "elevenlabs_pronunciation_dictionary" "brand" {
+  name = "Brand Terms"
+  rules {
+    type             = "alias"
+    string_to_replace = "Acme"
+    alias            = "ACK-mee"
+  }
+}
+
+resource "elevenlabs_pronunciation_dictionary_update" "archive" {
+  id       = elevenlabs_pronunciation_dictionary.brand.id
+  name     = "Brand Terms (Legacy)"
+  archived = true
 }
 ```
 
 ## Argument Reference
 
-- `id` (Required) - See provider schema for details.
+- **id** (Required) — Identifier of the pronunciation dictionary to update (from `elevenlabs_pronunciation_dictionary` or `elevenlabs_pronunciation_dictionaries`).
+- **name** (Optional) — New name for the dictionary.
+- **archived** (Optional) — Whether to archive the dictionary.
 
 ## Attribute Reference
 
-- No computed attributes.
+- **id** — The dictionary identifier.
+- **name** — Updated name.
+- **archived** — Archived status.
+- **version_id** — Version identifier after the update (computed).
 
 ## Import
 
-You can find the ID in the ElevenLabs dashboard or retrieve it via the relevant data source in this provider.
+Import by dictionary identifier.
 
 ```bash
-terraform import pronunciation_dictionary_update.example <resource_id>
+terraform import elevenlabs_pronunciation_dictionary_update.archive <dictionary_id>
 ```

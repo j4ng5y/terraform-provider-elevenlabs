@@ -1,18 +1,26 @@
-# convai_conversations
+# elevenlabs_convai_conversations
 
-Fetches convai conversations from ElevenLabs.
+Lists Conversational AI conversations in your ElevenLabs workspace. Use this to reference conversation identifiers and associated agents.
 
 ## Example Usage
 
 ```hcl
-data "convai_conversations" "example" {
+data "elevenlabs_convai_conversations" "all" {}
+
+output "conversation_ids" {
+  value = [for c in data.elevenlabs_convai_conversations.all.conversations : c.conversation_id]
 }
 ```
 
 ## Argument Reference
 
-- No configurable arguments.
+No configurable arguments.
 
 ## Attribute Reference
 
-- No computed attributes.
+- **conversations** — List of conversations. Each object has:
+  - **conversation_id** — Conversation identifier.
+  - **name** — Conversation name (if set).
+  - **agent_id** — Identifier of the agent used in the conversation.
+  - **agent_name** — Name of the agent.
+  - **created_at** — When the conversation was created (ISO 8601).

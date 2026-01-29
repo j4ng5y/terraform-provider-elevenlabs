@@ -1,41 +1,56 @@
 # elevenlabs_pvc_voice
 
-Manages a Professional Voice Cloning (PVC) voice in ElevenLabs.
+Creates and manages a Professional Voice Cloning voice in ElevenLabs. These voices are trained on your samples and support verification and fine-tuning. Add samples with `elevenlabs_pvc_voice_sample` after creating the voice.
 
 ## Example Usage
 
 ```hcl
-resource "elevenlabs_pvc_voice" "enterprise_voice" {
-  name        = "Enterprise Narrator"
+# Create a Professional Voice Cloning voice (training starts when samples are added)
+resource "elevenlabs_pvc_voice" "corporate" {
+  name        = "Corporate Narrator"
   language    = "en"
-  description = "High-quality voice for corporate training videos."
+  description = "Voice for internal training and onboarding videos."
   labels = {
-    "department" = "training"
+    "department" = "HR"
     "quality"    = "enterprise"
   }
+}
+
+# Add training samples via elevenlabs_pvc_voice_sample
+resource "elevenlabs_pvc_voice_sample" "sample_1" {
+  voice_id  = elevenlabs_pvc_voice.corporate.id
+  file_path = "./training_samples/sample1.wav"
+}
+
+resource "elevenlabs_pvc_voice_sample" "sample_2" {
+  voice_id  = elevenlabs_pvc_voice.corporate.id
+  file_path = "./training_samples/sample2.wav"
 }
 ```
 
 ## Argument Reference
 
-- `name` (Required) - The name of the PVC voice.
-- `language` (Required) - The language code for the PVC voice (e.g., 'en', 'es', 'fr').
-- `description` (Optional) - A description of the PVC voice.
-- `labels` (Optional) - Labels associated with the PVC voice.
+- **name** (Required) — Name of the Professional Voice Cloning voice.
+- **language** (Required) — Language code (e.g. `en`, `es`, `fr`).
+- **description** (Optional) — Description of the voice.
+- **labels** (Optional) — Map of string labels for organization.
+- **settings** (Optional) — Playback defaults (stability, similarity_boost, etc.).
 
 ## Attribute Reference
 
-- `id` - The unique identifier for the PVC voice.
-- `state` - The current training state of the PVC voice.
-- `verification` - The verification status of the PVC voice.
-- `settings` - Voice settings including stability, similarity_boost, style, and use_speaker_boost.
+- **id** — The Professional Voice Cloning voice identifier (set by the API).
+- **name** — Name of the voice.
+- **language** — Language code.
+- **description** — Description of the voice.
+- **labels** — Labels assigned to the voice.
+- **state** — Current training/processing state.
+- **verification** — Verification status of the voice.
+- **settings** — Playback settings.
 
 ## Import
 
-You can find the ID in the ElevenLabs dashboard or retrieve it via the relevant data source in this provider.
-
-PVC voices can be imported using the voice ID:
+Import by Professional Voice Cloning voice identifier (from the ElevenLabs app or the `elevenlabs_pvc_voices` data source):
 
 ```bash
-terraform import elevenlabs_pvc_voice.enterprise_voice voice_123456789
+terraform import elevenlabs_pvc_voice.corporate <pvc_voice_id>
 ```

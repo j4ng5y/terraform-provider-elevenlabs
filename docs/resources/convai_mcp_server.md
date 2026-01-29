@@ -1,29 +1,31 @@
-# convai_mcp_server
+# elevenlabs_convai_mcp_server
 
-Manages convai mcp server in ElevenLabs.
+Creates and manages a Model Context Protocol server configuration in ElevenLabs. Model Context Protocol servers expose tools that Conversational AI agents can call.
 
 ## Example Usage
 
 ```hcl
-resource "convai_mcp_server" "example" {
-  name = "example"
-  url = "https://example.com"
+resource "elevenlabs_convai_mcp_server" "tools" {
+  name = "Internal Tools"
+  url  = "https://mcp.example.com/tools"
 }
 ```
 
 ## Argument Reference
 
-- `name` (Required) - See provider schema for details.
-- `url` (Required) - See provider schema for details.
+- **name** (Required) — Display name of the Model Context Protocol server.
+- **url** (Required) — URL of the Model Context Protocol server endpoint.
 
 ## Attribute Reference
 
-- `id` - Computed by the API.
+- **id** — The server identifier (set by the API).
+- **name** — Name of the server.
+- **url** — URL of the server.
 
 ## Import
 
-You can find the ID in the ElevenLabs dashboard or retrieve it via the relevant data source in this provider.
+Import by Model Context Protocol server identifier (from the ElevenLabs Conversational AI dashboard or the `elevenlabs_convai_mcp_servers` data source).
 
 ```bash
-terraform import convai_mcp_server.example <resource_id>
+terraform import elevenlabs_convai_mcp_server.tools <mcp_server_id>
 ```

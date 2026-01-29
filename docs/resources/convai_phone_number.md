@@ -1,30 +1,34 @@
-# convai_phone_number
+# elevenlabs_convai_phone_number
 
-Manages convai phone number in ElevenLabs.
+Imports and manages a phone number for Conversational AI in ElevenLabs. Use this to attach a Twilio (or other provider) number to your workspace for voice conversations.
 
 ## Example Usage
 
 ```hcl
-resource "convai_phone_number" "example" {
-  phone_number = 1
-  telephony_provider = "example-id"
+resource "elevenlabs_convai_phone_number" "main" {
+  phone_number       = "+15551234567"
+  telephony_provider = "twilio"
+  label              = "Support line"
 }
 ```
 
 ## Argument Reference
 
-- `phone_number` (Required) - See provider schema for details.
-- `telephony_provider` (Required) - See provider schema for details.
-- `label` (Optional) - See provider schema for details.
+- **phone_number** (Required) — The phone number in E.164 format (e.g. +15551234567).
+- **telephony_provider** (Required) — Telephony provider (e.g. `twilio`).
+- **label** (Optional) — Display label for the number.
 
 ## Attribute Reference
 
-- `id` - Computed by the API.
+- **id** — The phone number resource identifier (set by the API).
+- **phone_number** — The phone number.
+- **telephony_provider** — The provider.
+- **label** — The label.
 
 ## Import
 
-You can find the ID in the ElevenLabs dashboard or retrieve it via the relevant data source in this provider.
+Import by phone number identifier (from the ElevenLabs Conversational AI dashboard or the `elevenlabs_convai_phone_numbers` data source).
 
 ```bash
-terraform import convai_phone_number.example <resource_id>
+terraform import elevenlabs_convai_phone_number.main <phone_number_id>
 ```

@@ -1,6 +1,6 @@
 # elevenlabs_convai_knowledge_base_rag_index
 
-Manages a RAG index for a ConvAI knowledge base document.
+Manages a retrieval-augmented generation index for a Conversational AI knowledge base document.
 
 ## Example Usage
 
@@ -18,21 +18,21 @@ resource "elevenlabs_convai_knowledge_base_rag_index" "rag" {
 
 ## Argument Reference
 
-- `documentation_id` (Required) - Knowledge base document ID to index.
+- `documentation_id` (Required) - Knowledge base document identifier to index.
 - `model` (Required) - Embedding model to use (`e5_mistral_7b_instruct` or `multilingual_e5_large_instruct`).
 
 ## Attribute Reference
 
-- `id` - RAG index ID for the document/model.
+- `id` - Retrieval-augmented generation index identifier for the document and model.
 - `status` - Index status (`created`, `processing`, `failed`, `succeeded`, etc.).
 - `progress_percentage` - Indexing progress percentage.
 - `used_bytes` - Storage consumed by the index.
 
 ## Import
 
-Use the knowledge base document ID from `elevenlabs_convai_knowledge_bases` (or the knowledge base resource) and the RAG index ID from the knowledge base RAG index list endpoint.
+Use the knowledge base document identifier from `elevenlabs_convai_knowledge_bases` (or the knowledge base resource) and the retrieval-augmented generation index identifier from the knowledge base retrieval-augmented generation index list endpoint.
 
-RAG indexes can be imported using the composite ID:
+Retrieval-augmented generation indexes can be imported using the composite identifier:
 
 ```bash
 terraform import elevenlabs_convai_knowledge_base_rag_index.rag kb-123:rag-123

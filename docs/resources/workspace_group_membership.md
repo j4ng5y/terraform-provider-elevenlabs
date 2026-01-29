@@ -1,29 +1,33 @@
-# workspace_group_membership
+# elevenlabs_workspace_group_membership
 
-Manages workspace group membership in ElevenLabs.
+Adds a member to a workspace group in ElevenLabs by email. Use this to assign users to groups for permission management.
 
 ## Example Usage
 
 ```hcl
-resource "workspace_group_membership" "example" {
-  group_id = "example-id"
-  email = "user@example.com"
+data "elevenlabs_workspace_groups" "all" {}
+
+resource "elevenlabs_workspace_group_membership" "support" {
+  group_id = data.elevenlabs_workspace_groups.all.groups[0].id
+  email    = "support@example.com"
 }
 ```
 
 ## Argument Reference
 
-- `group_id` (Required) - See provider schema for details.
-- `email` (Required) - See provider schema for details.
+- **group_id** (Required) — Identifier of the workspace group (from `elevenlabs_workspace_groups`).
+- **email** (Required) — Email of the user to add to the group.
 
 ## Attribute Reference
 
-- `id` - Computed by the API.
+- **id** — The membership identifier (set by the API).
+- **group_id** — Group identifier.
+- **email** — Member email.
 
 ## Import
 
-You can find the ID in the ElevenLabs dashboard or retrieve it via the relevant data source in this provider.
+Import by membership identifier or composite (group_id and email). Check provider documentation for exact format.
 
 ```bash
-terraform import workspace_group_membership.example <resource_id>
+terraform import elevenlabs_workspace_group_membership.support <membership_id>
 ```

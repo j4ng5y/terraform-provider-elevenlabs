@@ -4,210 +4,164 @@
 [![Go Report Card](https://goreportcard.com/badge/github.com/j4ng5y/terraform-provider-elevenlabs)](https://goreportcard.com/report/github.com/j4ng5y/terraform-provider-elevenlabs)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-The ElevenLabs Terraform provider allows you to manage your ElevenLabs resources (Voices, Projects, and more) as infrastructure. This provider is built using the modern Terraform Plugin Framework and is compatible with both Terraform and OpenTofu.
+Manage [ElevenLabs](https://elevenlabs.io) voices, Conversational AI agents, Studio projects, and workspace resources as infrastructure. Compatible with **Terraform** and **OpenTofu**.
 
-## Features
+---
 
-- **Voice Management**: Create, edit, and delete custom cloned voices with multipart file support.
-- **PVC Voice Cloning**: Professional Voice Cloning with enterprise-grade voice training and verification.
-- **ElevenLabs Studio Projects**: Manage long-form content projects programmatically.
-- **Model Discovery**: Data source to fetch available models and their capabilities.
-- **Modern Architecture**: Built with Terraform Plugin Framework for better performance and type safety.
+## Quick Start
 
-## Requirements
+### 1. Add the provider
 
-- [Terraform](https://www.terraform.io/downloads.html) >= 1.0
-- [Go](https://golang.org/doc/install) >= 1.21 (to build the provider plugin)
-- ElevenLabs API Key (Grab one from your [Profile Settings](https://elevenlabs.io/app/subscription))
-
-## Using the Provider
-
-### Authentication
-
-The provider requires an ElevenLabs API key. You can provide it in two ways:
-
-1.  **Environment Variable** (Recommended): Set the `ELEVENLABS_API_KEY` environment variable.
-    ```bash
-    export ELEVENLABS_API_KEY="your-api-key"
-    ```
-
-2.  **Provider Block**: Set the `api_key` attribute in the provider block.
-    ```hcl
-    provider "elevenlabs" {
-      api_key = "your-api-key"
-    }
-    ```
-
-### Example Usage
+**Terraform (HashiCorp Registry):**
 
 ```hcl
 terraform {
   required_providers {
     elevenlabs = {
-      source = "j4ng5y/elevenlabs"
-      # For local development or OpenTofu, you can use local mirrors or specific registry paths
+      source  = "j4ng5y/elevenlabs"
+      version = "~> 0.2"
     }
   }
 }
 
 provider "elevenlabs" {}
+```
 
-# Get the latest Multilingual V2 model
+**OpenTofu (OpenTofu Registry):**
+
+```hcl
+terraform {
+  required_providers {
+    elevenlabs = {
+      source  = "opentofu.org/j4ng5y/elevenlabs"
+      version = "~> 0.2"
+    }
+  }
+}
+
+provider "elevenlabs" {}
+```
+
+### 2. Set your API key
+
+Get an API key from [ElevenLabs → Profile → API Key](https://elevenlabs.io/app/settings/api-keys).
+
+**Option A — Environment variable (recommended):**
+
+```bash
+export ELEVENLABS_API_KEY="your-api-key"
+```
+
+**Option B — Provider block (avoid for committed configs):**
+
+```hcl
+provider "elevenlabs" {
+  api_key = "your-api-key"
+}
+```
+
+### 3. Run Terraform
+
+```bash
+terraform init
+terraform plan
+terraform apply
+```
+
+---
+
+## What You Can Do
+
+| Area | Resources & data sources |
+|------|---------------------------|
+| **Voices** | Clone voices from audio, manage [Professional Voice Cloning](https://elevenlabs.io/voice-cloning), voice samples |
+| **Studio** | Long-form [Studio projects](https://elevenlabs.io/studio), default model and voice |
+| **Conversational AI** | [Conversational AI](https://elevenlabs.io/conversational-ai) agents, tools, knowledge bases, Model Context Protocol servers, phone numbers, WhatsApp |
+| **Workspace** | Members, groups, invites, webhooks, service accounts, shared voices |
+| **Content** | Pronunciation dictionaries, Audio Native player settings |
+
+Full list: [Provider documentation (Terraform Registry)](https://registry.terraform.io/providers/j4ng5y/elevenlabs/latest/docs) · [OpenTofu Registry](https://registry.opentofu.org/providers/j4ng5y/elevenlabs/latest/docs)
+
+---
+
+## Example: Voice + Studio project
+
+```hcl
+terraform {
+  required_providers {
+    elevenlabs = { source = "j4ng5y/elevenlabs", version = "~> 0.2" }
+  }
+}
+
+provider "elevenlabs" {}
+
+# Available text-to-speech models
 data "elevenlabs_models" "all" {}
 
 locals {
-  # Find the specific model ID dynamically
   multilingual_v2 = [for m in data.elevenlabs_models.all.models : m.model_id if m.model_id == "eleven_multilingual_v2"][0]
 }
 
-# Create a cloned voice for a specific brand
-resource "elevenlabs_voice" "brand_voice" {
-  name        = "Global Brand Voice"
-  description = "Primary voice for international marketing campaigns."
-  files       = ["./samples/reference_audio.mp3"]
-  labels = {
-    "accent" = "neutral"
-    "use_case" = "narrative"
-  }
+# Cloned voice from your audio
+resource "elevenlabs_voice" "narrator" {
+  name        = "Narrator"
+  description = "Voice for long-form content."
+  files       = ["./samples/reference.mp3"]
 }
 
-# Create a Professional Voice Clone for enterprise use
-resource "elevenlabs_pvc_voice" "enterprise_voice" {
-  name        = "Enterprise Narrator"
-  language    = "en"
-  description = "High-quality voice for corporate training videos."
-  labels = {
-    "department" = "training"
-    "quality"    = "enterprise"
-  }
-}
-
-# Add training samples to the PVC voice
-resource "elevenlabs_pvc_voice_sample" "sample_1" {
-  voice_id   = elevenlabs_pvc_voice.enterprise_voice.id
-  file_path  = "./training_samples/sample1.wav"
-}
-
-resource "elevenlabs_pvc_voice_sample" "sample_2" {
-  voice_id   = elevenlabs_pvc_voice.enterprise_voice.id
-  file_path  = "./training_samples/sample2.wav"
-}
-
-# List all PVC voices
-data "elevenlabs_pvc_voices" "all" {}
-
-# List samples for a specific PVC voice
-data "elevenlabs_pvc_voice_samples" "enterprise_samples" {
-  voice_id = elevenlabs_pvc_voice.enterprise_voice.id
-}
-
-# Initialize a Studio project using the brand voice
-resource "elevenlabs_project" "quarterly_update" {
-  name                    = "Q4 Executive Update"
-  default_model_id        = local.multilingual_v2
-  default_paragraph_voice_id = elevenlabs_voice.brand_voice.id
+# Studio project using that voice
+resource "elevenlabs_project" "podcast" {
+  name                      = "Weekly Podcast"
+  default_model_id          = local.multilingual_v2
+  default_paragraph_voice_id = elevenlabs_voice.narrator.id
 }
 ```
+
+---
+
+## Example: Conversational AI agent
+
+```hcl
+resource "elevenlabs_convai_agent" "support" {
+  name   = "Support Bot"
+  prompt = "You are a helpful support agent. Be concise and friendly."
+  first_message = "Hi, how can I help you today?"
+  language      = "en"
+}
+```
+
+---
 
 ## Documentation
 
-Full documentation for all resources and data sources is available in [docs/index.md](./docs/index.md) and on the [Terraform Registry](https://registry.terraform.io/providers/j4ng5y/elevenlabs/latest/docs).
+- **Terraform Registry:** [j4ng5y/elevenlabs docs](https://registry.terraform.io/providers/j4ng5y/elevenlabs/latest/docs)
+- **OpenTofu Registry:** [j4ng5y/elevenlabs docs](https://registry.opentofu.org/providers/j4ng5y/elevenlabs/latest/docs)
+- **In this repo:** [docs/index.md](./docs/index.md) — full resource and data source list
+
+---
+
+## Requirements
+
+- **Terraform** >= 1.0 or **OpenTofu** >= 1.0
+- **ElevenLabs API key** — [create one](https://elevenlabs.io/app/settings/api-keys) in your account
+
+---
 
 ## Development
 
-### Building the Provider
+- **Build:** `go build -o terraform-provider-elevenlabs`
+- **Unit tests:** `go test ./...`
+- **Acceptance tests:** `TF_ACC=1 ELEVENLABS_API_KEY="..." go test -v ./internal/provider/`
+- **Local override:** Use [development overrides](https://developer.hashicorp.com/terraform/cli/config/config-file#development-overrides-for-provider-developers) in `~/.terraformrc` to point at your build.
 
-1.  Clone the repository:
-    ```bash
-    git clone https://github.com/j4ng5y/terraform-provider-elevenlabs
-    ```
-2.  Enter the repository directory:
-    ```bash
-    cd terraform-provider-elevenlabs
-    ```
-3.  Build the provider:
-    ```bash
-    go build -o terraform-provider-elevenlabs
-    ```
+See [docs/index.md](./docs/index.md) for the full resource list and [examples/](./examples/) for more HCL.
 
-### Local Development
-
-To use a locally built provider, you can use a [Terraform CLI configuration file](https://www.terraform.io/docs/cli/config/config-file.html#development-overrides-for-provider-developers) (`~/.terraformrc` or `%APPDATA%/terraform.rc`):
-
-```hcl
-provider_installation {
-  dev_overrides {
-    "j4ng5y/elevenlabs" = "<PATH_TO_YOUR_BUILD_DIRECTORY>"
-  }
-  direct {}
-}
-```
-
-### Running Tests
-
-To run the unit tests:
-```bash
-go test ./...
-```
-
-To run acceptance tests (requires `ELEVENLABS_API_KEY`):
-```bash
-export TF_ACC=1
-export ELEVENLABS_API_KEY="..."
-go test -v ./internal/provider/
-```
-
-To run integration tests with OpenTofu and the local provider build:
-```bash
-source .env
-scripts/run-integration-tests.sh
-```
-
-The integration runner builds and installs a local provider mirror for both Terraform
-and OpenTofu, then uses a temporary CLI config to point OpenTofu at the local mirror.
-This avoids registry lookups during development.
-
-### API Coverage Tracking
-
-Use the OpenAPI coverage command to understand how much of the ElevenLabs surface area currently has Terraform parity:
-
-```bash
-go run ./cmd/coverage -exclude-tags "text-to-voice,text-to-speech,text-to-dialogue,voice-generation,speech-to-text,speech-to-speech,music-generation,audio-isolation,sound-generation,usage,speech-history,Single Use Token,forced-alignment,dubbing,studio"
-```
-
-Handy flags:
-
-- `-include-tags "Agents Platform"` — focus on a single product area such as ConvAI.
-- `-methods GET,POST` — constrain the report to specific HTTP verbs.
-- `-details=false` — collapse the per-endpoint list when you only need counts.
-
-The current backlog is dominated by the following CRUD-heavy domains (counts pulled from `go run ./cmd/coverage` on 2026-01-13):
-
-1. **Agents Platform (~48 missing ops)** – conversations inventory, knowledge-base RAG indexes, MCP server configurations, agent tool approvals, and action endpoints (audio playback, outbound calls, test conversations).
-2. **Workspace & Enterprise (13 combined)** – SSO groups, entitlements, and enterprise organization management.
-3. **PVC Voices (~13 ops)** – voice model versions and fine-tuning operations.
-
-Target Terraform types to add next (ConvAI focus):
-
-- Resources: `elevenlabs_convai_mcp_tool_config`, `elevenlabs_convai_mcp_tool_approval`, `elevenlabs_convai_knowledge_base_rag_index`.
-
-These are the remaining persistent CRUD APIs that are still missing from the provider. The action-only endpoints (text-to-speech rendering, outbound call simulators, etc.) stay outside Terraform scope per the current design agreement.
-
-## Roadmap
-
-- [x] **Pronunciation Dictionaries**
-- [x] **Audio Native** player settings
-- [x] Dedicated **Voice Sample** resource for incremental updates
-- [x] **ConvAI Agents Platform** core CRUD (agents, tools, knowledge bases, MCP servers, phone numbers, WhatsApp, conversations)
-- [ ] **ConvAI MCP tool configuration/approval** resources
-- [ ] **ConvAI knowledge base RAG index** resource
-- [x] **Workspace and Enterprise** management (members, groups, invites, service accounts)
+---
 
 ## Contributing
 
-Contributions are welcome! Please feel free to submit a Pull Request. For major changes, please open an issue first to discuss what you would like to change.
+Contributions are welcome. For large changes, open an issue first.
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
+MIT — see [LICENSE](LICENSE).

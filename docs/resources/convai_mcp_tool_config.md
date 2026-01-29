@@ -1,6 +1,6 @@
 # elevenlabs_convai_mcp_tool_config
 
-Manages a ConvAI MCP tool configuration override for a specific MCP server/tool pair.
+Manages a Conversational AI Model Context Protocol tool configuration override for a specific Model Context Protocol server and tool pair.
 
 ## Example Usage
 
@@ -27,8 +27,8 @@ resource "elevenlabs_convai_mcp_tool_config" "lookup" {
 
 ## Argument Reference
 
-- `mcp_server_id` (Required) - The MCP server ID that owns the tool.
-- `tool_name` (Required) - The name of the MCP tool to configure.
+- `mcp_server_id` (Required) - The Model Context Protocol server identifier that owns the tool.
+- `tool_name` (Required) - The name of the Model Context Protocol tool to configure.
 - `force_pre_tool_speech` (Optional) - Override to require pre-tool speech for this tool.
 - `disable_interruptions` (Optional) - Override to disable interruptions while this tool runs.
 - `tool_call_sound` (Optional) - Override the sound played during tool execution.
@@ -41,11 +41,11 @@ resource "elevenlabs_convai_mcp_tool_config" "lookup" {
 
 ## Attribute Reference
 
-- `id` - Composite ID in the format `mcp_server_id:tool_name`.
+- `id` - Composite identifier in the format `mcp_server_id:tool_name`.
 
 ## Import
 
-Use the MCP server ID from `elevenlabs_convai_mcp_servers` and the tool name from your MCP server configuration (tools list).
+Use the Model Context Protocol server identifier from `elevenlabs_convai_mcp_servers` and the tool name from your Model Context Protocol server configuration (tools list).
 
 Tool configs can be imported using the composite ID:
 

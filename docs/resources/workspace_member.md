@@ -1,27 +1,32 @@
-# workspace_member
+# elevenlabs_workspace_member
 
-Manages workspace member in ElevenLabs.
+Manages the permission level of an existing workspace member in ElevenLabs. Use this to change a user’s role (e.g. from member to admin). The user must already be in the workspace (e.g. via an invite).
 
 ## Example Usage
 
 ```hcl
-resource "workspace_member" "example" {
-  id = "example-id"
+# Set a member's permission (user already in workspace)
+resource "elevenlabs_workspace_member" "admin" {
+  id                  = "user_abc123"
+  workspace_permission = "workspace_admin"
 }
 ```
 
 ## Argument Reference
 
-- `id` (Required) - See provider schema for details.
+- **id** (Required) — User identifier of the workspace member (from the ElevenLabs workspace or `elevenlabs_workspace_members`).
+- **workspace_permission** (Required) — Permission level: `workspace_member`, `workspace_admin`, or `admin`.
 
 ## Attribute Reference
 
-- `email` - Computed by the API.
+- **id** — The user identifier.
+- **email** — Email of the member (computed).
+- **workspace_permission** — Current permission level.
 
 ## Import
 
-You can find the ID in the ElevenLabs dashboard or retrieve it via the relevant data source in this provider.
+Import by the user identifier of the workspace member.
 
 ```bash
-terraform import workspace_member.example <resource_id>
+terraform import elevenlabs_workspace_member.admin <user_id>
 ```
