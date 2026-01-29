@@ -1,3 +1,5 @@
+# Terraform Registry: https://developer.hashicorp.com/terraform/registry/providers/publishing
+version: 2
 project_name: terraform-provider-elevenlabs
 
 before:
@@ -7,9 +9,15 @@ before:
 builds:
   - id: terraform-provider-elevenlabs
     main: ./main.go
-    binary: terraform-provider-elevenlabs
+    # Registry expects binary name terraform-provider-{NAME}_v{VERSION}
+    binary: "{{ .ProjectName }}_v{{ .Version }}"
     env:
       - CGO_ENABLED=0
+    mod_timestamp: "{{ .CommitTimestamp }}"
+    flags:
+      - -trimpath
+    ldflags:
+      - "-s -w"
     goos:
       - linux
       - darwin
@@ -22,17 +30,41 @@ builds:
         goarch: arm64
 
 archives:
-  - format: zip
+  - formats:
+      - zip
     name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
     files:
       - LICENSE
       - README.md
 
+# Registry requires: SHA256SUMS (checksums for zips + manifest) and SHA256SUMS.sig (GPG signature)
 checksum:
   name_template: "{{ .ProjectName }}_{{ .Version }}_SHA256SUMS"
+  algorithm: sha256
+  extra_files:
+    - glob: terraform-registry-manifest.json
+      name_template: "{{ .ProjectName }}_{{ .Version }}_manifest.json"
+
+# Registry requires binary (non-armored) GPG signature: https://developer.hashicorp.com/terraform/registry/providers/publishing
+signs:
+  - artifacts: checksum
+    args:
+      - "--batch"
+      - "--no-armor"
+      - "--local-user"
+      - "{{ .Env.GPG_FINGERPRINT }}"
+      - "--output"
+      - "${signature}"
+      - "--detach-sign"
+      - "${artifact}"
+
+release:
+  extra_files:
+    - glob: terraform-registry-manifest.json
+      name_template: "{{ .ProjectName }}_{{ .Version }}_manifest.json"
 
 snapshot:
-  name_template: "{{ .Tag }}-next"
+  version_template: "{{ .Tag }}-next"
 
 changelog:
   sort: asc
